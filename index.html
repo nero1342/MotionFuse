@@ -118,6 +118,7 @@
         <p><a href="viewer.html">Open in a new page instead</a></p>
       </div>
     </div>
+    <label class="viewer-opt"><input type="checkbox" id="auto-next" checked> Move to the next example when one finishes playing</label>
   </div>
 </section>
 
@@ -302,8 +303,41 @@ function loadViewer() {
   frame.addEventListener('load', function () {
     var cover = document.getElementById('viewer-cover');
     if (cover) cover.remove();
+    autoAdvance(frame);
   });
   box.appendChild(frame);
+}
+
+// Move to the next example each time the current one finishes playing, looping back to the first.
+function autoAdvance(frame) {
+  var doc = frame.contentDocument;
+  var toggle = document.getElementById('auto-next');
+  var timeline = doc.getElementById('timeline');
+  var next = doc.getElementById('next');
+  var sample = doc.getElementById('sample');
+  if (!timeline || !next || !sample) return;
+  var last = 0, holdUntil = 0;
+  setInterval(function () {
+    var now = Date.now(), value = Number(timeline.value), max = Number(timeline.max);
+    // The timeline jumping from near its end back to the start means the motion just finished a loop.
+    var finished = max > 1 && last > max * 0.8 && value < max * 0.2;
+    last = value;
+    if (!finished || !toggle.checked || now < holdUntil) return;
+    holdUntil = now + 1500;   // let the next example load before watching again
+    last = 0;
+    if (!next.disabled) next.click();
+    else if (sample.options.length > 1) {
+      sample.selectedIndex = 0;
+      sample.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+  }, 100);
+  // Choosing an example by hand turns auto-advance off, so the viewer stays where the visitor put it.
+  ['prev', 'next', 'sample', 'search', 'k'].forEach(function (id) {
+    var el = doc.getElementById(id);
+    if (el) el.addEventListener(el.tagName === 'BUTTON' ? 'click' : 'input', function (e) {
+      if (e.isTrusted) toggle.checked = false;
+    });
+  });
 }
 // Start once the rest of the page has loaded, so the viewer never delays the text and figures.
 if (document.readyState === 'complete') loadViewer();

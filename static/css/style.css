@@ -148,3 +148,7 @@ footer p { margin: 0; }
 /* Author links */
 .authors a { color: var(--accent); text-decoration: none; }
 .authors a:hover { text-decoration: underline; }
+
+/* Viewer option under the frame */
+.viewer-opt { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 12px; color: var(--muted); font-size: 15px; cursor: pointer; }
+.viewer-opt input { width: 16px; height: 16px; accent-color: var(--accent); }
